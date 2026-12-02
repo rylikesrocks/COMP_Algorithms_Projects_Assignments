@@ -1,3 +1,4 @@
+import java.lang.reflect.InaccessibleObjectException;
 import java.util.*;
 
 public class Capstone_Braithwaite {
@@ -385,7 +386,7 @@ public class Capstone_Braithwaite {
 
     //Catalog Sort Start
 
-    ArrayList<LibraryItem> catalog = new ArrayList<>();
+    static ArrayList<LibraryItem> catalog = new ArrayList<>();
 
     //BubbleSort Algorithm
 
@@ -435,12 +436,32 @@ public class Capstone_Braithwaite {
     For the binarySearch aLgorithm, it is the best out of all three algprithms, following O(log n) for time complexity.
 
     If I had to pick between collection and bubble sort for 50,000 items, I would choose collection sort every time.
-    Collection sort is far more efficient with its time complexity, as its best cas can follow O(n), while average and worst case follow O(n log n);
+    Collection sort is far more efficient with its time complexity, as its best cas cane follow O(n), while average and worst case follow O(n log n);
     bubbleSort is far inferior due to its average case of O(n^2), meaning that for every n values, the amount recursions and access will square each time.
     For a data amount of 4, the algorithm will need to recurse 16 times.
     
     
     */
+
+    //Recursive algorithm that loops through the sorted catalog to find 
+
+    public static int recurse(int index, String target){
+        int end = catalog.size();
+
+        if(index > end || index < 0){
+            throw new InaccessibleObjectException("Cannot access objects outside of list!");
+        }
+        if(end > index){
+            String checkOne = catalog.get(index).title.toLowerCase();
+            String checkTwo = target.toLowerCase();
+            if(checkOne.contains(checkTwo)){
+                System.out.print(" " + catalog.get(index).title + " ");
+            }
+            return recurse(index + 1, target);
+        }
+        return end;
+
+    }
 
     public static void main(String[] args) {
         PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
@@ -451,6 +472,10 @@ public class Capstone_Braithwaite {
         Capstone_Braithwaite.Book marysLamb = library.new Book("Mary's Little Lamb", "19E44621", 1982, 1, false, "Jimmy Buffet", 1963);
         ProcessingQueue.offer(marysLamb);
         ProcessingQueue.poll();
+
+        catalog.add(marysLamb);
+
+        recurse(0, "mary's");
     }
 
 }
