@@ -38,6 +38,7 @@ public class Capstone_Braithwaite {
         }
 
         abstract int getLoanPeriodDays();
+        abstract String getIsbn();
 
         @Override
         public String toString(){
@@ -102,6 +103,10 @@ public class Capstone_Braithwaite {
         public boolean renew(){
             return true;
         }
+        @Override
+        public String getIsbn(){
+            return isbn;
+        }
     }
 
     public class Author{
@@ -158,6 +163,11 @@ public class Capstone_Braithwaite {
         public int hashCode(){
             return Objects.hash(isbn);
         }
+
+        @Override
+        public String getIsbn(){
+            return isbn;
+        }
     }
 
     public class AudioBook extends LibraryItem implements Renewable{
@@ -213,6 +223,9 @@ public class Capstone_Braithwaite {
         @Override 
         public int hashCode(){
             return Objects.hash(isbn);
+        }
+        public String getIsbn(){
+            return isbn;
         }
     }
 
@@ -370,6 +383,65 @@ public class Capstone_Braithwaite {
 
     // End of Hold Queue
 
+    //Catalog Sort Start
+
+    ArrayList<LibraryItem> catalog = new ArrayList<>();
+
+    //BubbleSort Algorithm
+
+    public void bubbleSort(List<LibraryItem> catalog){
+        for(int i = 1; i < catalog.size(); i++){
+            for(int j = 0; j < catalog.size() - i; j++){
+                if(catalog.get(j).title.compareToIgnoreCase(catalog.get(j).title) > 0){
+                    LibraryItem temporary = catalog.get(j);
+                    catalog.set(j, catalog.get(j + 1));
+                    catalog.set(j + 1, temporary);
+                }
+            }
+        }
+    }
+
+    //Collections sort algorithm
+    
+    public void collectionSort(List<LibraryItem> catalog){
+        Collections.sort(catalog, Comparator.comparing(LibraryItem::getIsbn));
+    }
+
+    //Binary Search Algorithm
+
+    public int binarySearch(List<LibraryItem> catalog, String target){
+        int low = 0;
+        int high = catalog.size() -1;
+        while(low <= high){
+            int middle = low + (high - low) / 2;
+
+            if(catalog.get(middle).title.equals(target)){
+                return middle;
+            }else if(catalog.get(middle).title.compareTo(target) < 0){
+                low = middle + 1;
+            }else{
+                high = middle -1;
+            }
+        }
+        return -1;
+    }
+
+    /*
+    
+    Big O Analysis:
+
+    For the bubbleSort algorithm, it is the most inefficient out of all the sort and search algorithms. It's Big O notation is O(n^2), while the others are much more efficient.
+    For the collectionSort algorithmn, it is the middle ground between both bubbleSort and binarySearch. It follows O(n log n) notation, and is decently reliable.
+    For the binarySearch aLgorithm, it is the best out of all three algprithms, following O(log n) for time complexity.
+
+    If I had to pick between collection and bubble sort for 50,000 items, I would choose collection sort every time.
+    Collection sort is far more efficient with its time complexity, as its best cas can follow O(n), while average and worst case follow O(n log n);
+    bubbleSort is far inferior due to its average case of O(n^2), meaning that for every n values, the amount recursions and access will square each time.
+    For a data amount of 4, the algorithm will need to recurse 16 times.
+    
+    
+    */
+
     public static void main(String[] args) {
         PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
 
@@ -382,3 +454,7 @@ public class Capstone_Braithwaite {
     }
 
 }
+
+
+//Credit:
+// https://www.geeksforgeeks.org/dsa/binary-search/
