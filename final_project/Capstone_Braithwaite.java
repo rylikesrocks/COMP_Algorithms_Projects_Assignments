@@ -431,14 +431,18 @@ public class Capstone_Braithwaite {
     
     Big O Analysis:
 
-    For the bubbleSort algorithm, it is the most inefficient out of all the sort and search algorithms. It's Big O notation is O(n^2), while the others are much more efficient.
-    For the collectionSort algorithmn, it is the middle ground between both bubbleSort and binarySearch. It follows O(n log n) notation, and is decently reliable.
-    For the binarySearch aLgorithm, it is the best out of all three algprithms, following O(log n) for time complexity.
+    For the bubbleSort algorithm, it is the least efficient out of all the sort and search algorithms. It's Big O notation is O(n^2), while the others are much more efficient.
+    For the collectionSort algorithm, it is the middle ground between both bubbleSort and binarySearch. It follows O(n log n) notation and is decently reliable.
+    For the binarySearch aLgorithm, it is the best out of all three algorithms, following O(log n) for time complexity.
 
-    If I had to pick between collection and bubble sort for 50,000 items, I would choose collection sort every time.
-    Collection sort is far more efficient with its time complexity, as its best cas cane follow O(n), while average and worst case follow O(n log n);
-    bubbleSort is far inferior due to its average case of O(n^2), meaning that for every n values, the amount recursions and access will square each time.
+
+
+    If I had to pick between collection sort and bubble sort for 50,000 items, I would choose collection sort every time.
+    Collection sort is far more efficient with its time complexity, as its best case can be O(n), while average and worst cases follow O(n log n);
+    Bubble sort is far inferior due to its average case of O(n^2), meaning that for every n values, the number of recursions and accesses will square each time.
     For a data amount of 4, the algorithm will need to recurse 16 times.
+
+
     
     
     */
@@ -451,13 +455,13 @@ public class Capstone_Braithwaite {
         if(index > end || index < 0){
             throw new InaccessibleObjectException("Cannot access objects outside of list!");
         }
-        if(end > index){
+        if(end > index){ // Base case
             String checkOne = catalog.get(index).title.toLowerCase();
             String checkTwo = target.toLowerCase();
             if(checkOne.contains(checkTwo)){
                 System.out.print(" " + catalog.get(index).title + " ");
             }
-            return recurse(index + 1, target);
+            return recurse(index + 1, target); //Recusive Case
         }
         return end;
 
