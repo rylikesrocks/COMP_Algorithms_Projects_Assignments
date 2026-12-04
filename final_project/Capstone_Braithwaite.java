@@ -461,7 +461,7 @@ public class Capstone_Braithwaite {
             if(checkOne.contains(checkTwo)){
                 System.out.print(" " + catalog.get(index).title + " ");
             }
-            return recurse(index + 1, target); //Recusive Case
+            return recurse(index + 1, target); //Recursive Case
         }
         return end;
 
