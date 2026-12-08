@@ -73,6 +73,7 @@ public class Exercise26_02_Braithwaite {
 
         System.out.println("AVL tree returns: " + isBalanced());
         System.out.println("BST returns: " + isBalancedBST());
-        
     }
 }
+
+//Credit to claude with help debugging logic errors.
