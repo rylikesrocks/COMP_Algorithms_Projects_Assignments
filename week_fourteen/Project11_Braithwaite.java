@@ -159,6 +159,14 @@ public class Project11_Braithwaite {
             return size;
         }
     }
+
+    //Inseting in order is less beneficial than inserting properly by root. Inserting in order from 1 to 7 results in a height of 6.
+    //This is because BSTs don't have rotation implementation, so they have no way of balancing the tree.
+    //This degenerates time complexity and Big O because it takes longer to sift through an unordered BST to find a value.
+    //Additionally, inserting in the proper root order results in a height of 2, in which the BST is properly ordered.
+    //Instead of 1 being declared as the root and adding to the right side constantly, 4 is declared as the root and dispursed evenly based on insertion order.
+    //In this case, 2 is the left child of 4, and 6 is the right, and so on.
+
     /*
     AVL Tree Explanation using Diagrams:
 
