@@ -416,4 +416,5 @@ public class Project11_Braithwaite {
 
 
 // Credit to https://www.geeksforgeeks.org/java/java-program-to-implement-hash-table-chaining-with-list-heads/ and https://www.geeksforgeeks.org/java/java-program-to-construct-a-binary-search-tree/ for BST and HashMap ideas.
+//Also watched https://www.youtube.com/watch?v=Gt2yBZAhsGM&t=175s for further BST elabroation
 // Used Claude for debugging and elaboration of AVL tree methodology.
