@@ -251,6 +251,7 @@ public class Project11_Braithwaite {
         private LinkedList<Entry<K, V>>[] storage;
         private int capacity;
         private int size;
+        private final double LOAD_FACTOR = 0.75;
 
         @SuppressWarnings ("unchecked")
         public MyHashMap(){
@@ -299,7 +300,8 @@ public class Project11_Braithwaite {
         }
 
         public void needsRehash(){
-            if(((double)(size / capacity)) > 0.75){
+            double CURRENT_FACTOR = (1.0 * size) / capacity;
+            if(CURRENT_FACTOR > LOAD_FACTOR){
                 rehash();
             }
         }
