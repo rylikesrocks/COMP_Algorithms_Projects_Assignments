@@ -1,6 +1,8 @@
 import java.lang.reflect.InaccessibleObjectException;
 import java.util.*;
 
+
+
 public class Capstone_Braithwaite {
     
     class HistoryFullException extends RuntimeException{
@@ -292,12 +294,16 @@ public class Capstone_Braithwaite {
 
     // NODE //
 
-    public class Node<E>{
-        E element;
+    public static class Node<E>{
+        E key;
         Node<E> next;
+        Node<E> left;
+        Node<E> right;
 
-        public Node(E e){
-            this.element = e;
+        public Node(E key){
+            this.key = key;
+            left = right;
+            right =null;
         }
     }
 
@@ -332,7 +338,7 @@ public class Capstone_Braithwaite {
             if(isEmpty()){
                 throw new NoSuchElementException("Cannot remove on an empty queue");
             }
-            Patron temporary = head.element;
+            Patron temporary = head.key;
             head = head.next;
             size--;
 
@@ -347,7 +353,7 @@ public class Capstone_Braithwaite {
                 throw new NoSuchElementException("Cannot peek on an Empty list");
             }
 
-            return head.element;
+            return head.key;
         }
 
         public int size(){
@@ -377,7 +383,7 @@ public class Capstone_Braithwaite {
                     throw new NoSuchElementException("next() has no next element in the List");
                 }
                 index = index.next;
-                return index.element;
+                return index.key;
             }
         }
     }
@@ -465,6 +471,274 @@ public class Capstone_Braithwaite {
         }
         return end;
 
+    }
+    // BST implementation (From Project 11)
+    
+    public static class BST<E extends Comparable<E>>{
+        Node<E> root;
+        private int size;
+
+        public BST(){
+            root = null;
+            size = 0;
+        }
+
+
+        public void insert(E key){
+            root = recursiveInsert(root, key);
+            size++;
+        }
+
+        private Node<E> recursiveInsert(Node<E> root, E key){
+            if(root == null){
+                root = new Node<>(key);
+                return root;
+            }else if(key.compareTo(root.key) < 0){
+                root.left = recursiveInsert(root.left, key);
+            }else{
+                root.right = recursiveInsert(root.right, key);
+            }
+            return root;
+        }
+
+        public void delete(E key){
+            root = recursiveDelete(root, key);
+            if(root != null){
+                size--;
+            }
+        }
+
+        private Node<E> recursiveDelete(Node<E> root, E key){
+            if(root == null){
+                return root;
+            } else if(key.compareTo(root.key) < 0){
+                root.left = recursiveDelete(root.left, key);
+            } else if (key.compareTo(root.key) > 0){
+                root.right = recursiveDelete(root.right, key);
+            } else{
+                if(root.right == null){
+                    return root.left;
+                }else if(root.left == null){
+                    return root.right;
+                }
+                E temp = lowestVal(root.right);
+                root.key = temp;
+                root.right = recursiveDelete(root.right, temp);
+            }
+            return root;
+        }
+
+        public boolean search(E key){
+            return recursiveSearch(root, key);
+        }
+
+        private boolean recursiveSearch(Node<E> root, E key){
+            if(root == null){
+                return false;
+            }else if(root.key == key){
+                return true;
+            } else if(key.compareTo(root.key) > 0){
+                return recursiveSearch(root.right, key);
+            }
+            return recursiveSearch(root.left, key);
+        }
+
+        public int height(){
+            return recursiveHeight(root);
+        }
+
+        private int recursiveHeight(Node<E> root){
+            if(root == null){
+                return -1;
+            }
+            return Math.max(recursiveHeight(root.left), recursiveHeight(root.right)) + 1;
+        }
+
+        private E lowestVal(Node<E> root){
+            E minimum = root.key;
+            while(root.left != null){
+                minimum = root.left.key;
+                root = root.left;
+            }
+            return minimum;
+        }
+
+        public List<E> inOrder = new ArrayList<>();
+
+        public List<E> inorder(){
+            recursiveInorder(root);
+            return inOrder;
+
+        }
+        private E recursiveInorder(Node<E> root){
+            if(root != null){
+                recursiveInorder(root.left);
+                inOrder.add(root.key);
+                recursiveInorder(root.right);
+                return root.key;
+            }
+            return null;
+        }
+
+        public List<E> preOrder = new ArrayList<>();
+
+        public List<E> preorder(){
+            recursivePreorder(root);
+            return preOrder;
+        }
+
+        private E recursivePreorder(Node<E> root){
+            if(root != null){
+                preOrder.add(root.key);
+                recursivePreorder(root.left);
+                recursivePreorder(root.right);
+                return root.key;
+            }
+            return null;
+        }
+
+        public List<E> postorder(){
+            recursivePostorder(root);
+            return postOrder;
+        }
+
+        public List<E> postOrder = new ArrayList<>();
+
+        private E recursivePostorder(Node<E> root){
+            if(root != null){
+                recursivePostorder(root.left);
+                recursivePostorder(root.right);
+                postOrder.add(root.key);
+                return root.key;
+            }
+            return null;
+        }
+
+        public int size(){
+            return size;
+        }
+    }
+
+    //Hashmap implementation
+
+    public static class MyHashMap<K, V>{
+        
+        private class Entry<K, V>{
+            K key;
+            V value;
+            public Entry(K key, V value){
+                this.key = key;
+                this.value = value;
+            }
+        }
+
+        private LinkedList<Entry<K, V>>[] storage;
+        private int capacity;
+        private int size;
+        private final double LOAD_FACTOR = 0.75;
+
+        @SuppressWarnings ("unchecked")
+        public MyHashMap(){
+            this.capacity = 16;
+            this.storage = new LinkedList[capacity];
+            this.size = 0;
+
+            for(int i = 0; i < capacity; i++){
+                storage[i] = new LinkedList<>();
+            }
+        }
+
+        public int getSize(){
+            return size;
+        }
+
+        public int getHashIndex(K key){
+            return Math.abs(key.hashCode()) % capacity;
+        }
+
+        public void put(K key, V value){
+            needsRehash();
+            int hashIndex = getHashIndex(key);
+            LinkedList<Entry<K, V>> store = storage[hashIndex];
+
+            for(int i = 0; i < store.size(); i++){
+                if(store.get(i).key.equals(key)){
+                    store.get(i).value = value;
+                    return;
+                }
+            }
+            store.add(new Entry<>(key, value));
+            size++;
+        }
+
+        public V get(K key){
+            int hashIndex = getHashIndex(key);
+            LinkedList<Entry<K,V>> store = storage[hashIndex];
+
+            for(int i = 0; i < store.size(); i++){
+                if(store.get(i).key.equals(key)){
+                    return store.get(i).value;
+                }
+            }
+            return null;
+        }
+
+        public void needsRehash(){
+            double CURRENT_FACTOR = (1.0 * size) / capacity;
+            if(CURRENT_FACTOR > LOAD_FACTOR){
+                rehash();
+            }
+        }
+        @SuppressWarnings ("unchecked")
+        public void rehash(){
+            LinkedList<Entry<K,V>>[] oldStorage = storage;
+            capacity = capacity * 2;
+            storage = new LinkedList[capacity];
+
+            for(int i = 0; i < capacity; i++){
+                storage[i] = new LinkedList<>();
+            }
+            size = 0;
+            for(LinkedList<Entry<K,V>> store : oldStorage){
+                for(Entry<K,V> entry : store){
+                    put(entry.key, entry.value);
+                }
+            }
+        }
+
+        public boolean remove(K key){
+            int hashIndex = getHashIndex(key);
+            LinkedList<Entry<K, V>> store = storage[hashIndex];
+            for(int i = 0; i < store.size(); i++){
+                if(store.get(i).key.equals(key)){
+                    store.remove(i);
+                    size--;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public boolean containsKey(K key){
+            int hashIndex = getHashIndex(key);
+            LinkedList<Entry<K, V>> store = storage[hashIndex];
+            for(int i = 0; i < store.size(); i++){
+                if(store.get(i).key.equals(key)){
+                    return true;
+                }
+            }
+            return false;
+        }
+        public void hashTableOut(){
+            int count = 1;
+            for(LinkedList<Entry<K, V>> store : storage){
+                for(Entry<K,V> entry : store){
+                    double percent = ((count * 100) / capacity);
+                    System.out.print(" Value Distro: " + entry.value + ", Percent: " + percent + "\n");
+                    count++;
+                }
+            }
+        }
     }
 
     public static void main(String[] args) {
