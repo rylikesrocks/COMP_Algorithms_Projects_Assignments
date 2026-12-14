@@ -1,6 +1,9 @@
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.lang.reflect.InaccessibleObjectException;
 import java.util.*;
-
+import java.util.stream.Collectors;
 
 
 public class Capstone_Braithwaite {
@@ -13,6 +16,30 @@ public class Capstone_Braithwaite {
 
     class HistoryEmptyException extends RuntimeException{
         public HistoryEmptyException(String mes){
+            super(mes);
+        }
+    }
+
+    class LibraryException extends RuntimeException{
+        public LibraryException(String mes){
+            super(mes);
+        }
+    }
+
+    class ItemNotAvailableException extends LibraryException{
+        public ItemNotAvailableException(String mes){
+            super(mes);
+        }
+    }
+
+    class InvalidISBNException extends LibraryException{
+        public InvalidISBNException(String mes){
+            super(mes);
+        }
+    }
+
+    class HoldLimitExceededException extends LibraryException{
+        public HoldLimitExceededException(String mes){
             super(mes);
         }
     }
@@ -240,11 +267,24 @@ public class Capstone_Braithwaite {
         String name;
         int age;
         int cardId;
+        int holdLimit;
+        public int currentHold;
 
         public Patron(String name, int age, int cardId){
             this.name = name;
             this.age = age;
             this.cardId = cardId;
+            holdLimit = 3;
+            currentHold = 0;
+        }
+
+        public int increase(){
+            currentHold++;
+            return holdLimit - currentHold;
+        }
+
+        public String getName(){
+            return name;
         }
     }
 
@@ -264,9 +304,20 @@ public class Capstone_Braithwaite {
 
         public void push(T value){
             try{
+                boolean isFound = false;
+                for(int i = 0; i < catalog.size(); i++){
+                    if(catalog.get(i).title.equals(value)){
+                        isFound = true;
+                    }
+                }
+                if(isFound == false){
+                    throw new ItemNotAvailableException("Item was not discovered");
+                }
                 history[++top] = value;
             }catch(HistoryFullException e){
                 System.out.println("Exception: Attempting to add to a stack that has reached maximum capacity: " + cap + " "+ e.getMessage());
+            }catch(ItemNotAvailableException e){
+                System.out.println("Item was not discovered within the catalog for checkout, please try again");
             }
         }
 
@@ -292,6 +343,24 @@ public class Capstone_Braithwaite {
         }
     }
 
+    public class CheckoutTracker{
+        private Patron person;
+        private LibraryItem checkoutItem;
+
+        public CheckoutTracker(Patron person, LibraryItem checkoutItem){
+            this.person = person;
+            this.checkoutItem = checkoutItem;
+        }
+
+        public Patron getPerson() {
+            return person;
+        }
+
+        public LibraryItem getCheckedItem(){
+            return checkoutItem;
+        }
+    }
+
     // NODE //
 
     public static class Node<E>{
@@ -311,7 +380,7 @@ public class Capstone_Braithwaite {
 
     // Beginning of HoldQueue
 
-    public class HoldQueue<Patron> implements Iterable<Patron>{
+    public class HoldQueue implements Iterable<Patron>{
         private Node<Patron> head;
         private Node<Patron> tail;
         private int size;
@@ -322,16 +391,24 @@ public class Capstone_Braithwaite {
             this.tail = null;
 
             head.next = tail;
+            
         }
 
         public void enqueue(Patron person){
-            Node<Patron> newPerson = new Node<>(person);
-            if(isEmpty()){
-                tail = newPerson;
+            try{
+                Node<Patron> newPerson = new Node<>(person);
+                if(isEmpty()){
+                    tail = newPerson;
+                }
+                newPerson.next = head;
+                head = newPerson;
+                size++;
+                if(person.increase() < 0){
+                    throw new HoldLimitExceededException("Hold Limit Exceeeded for Patron " + person.getName());
+                }
+            }catch(HoldLimitExceededException e){
+                System.out.println("Further hold limit exceeded with: " + e.getMessage());
             }
-            newPerson.next = head;
-            head = newPerson;
-            size++;
         }
 
         public Patron dequeue(){
@@ -741,21 +818,132 @@ public class Capstone_Braithwaite {
         }
     }
 
+
+    public static void overdueItems(){
+        Map<String, Integer> overdue = catalog.stream()
+        .collect(Collectors.toMap(
+            LibraryItem::getIsbn, 
+            LibraryItem::getLoanPeriodDays
+        ));
+
+    }
+
+    static BST<LibraryItem> indexUno = new BST<>();
+
+    static MyHashMap<Integer, LibraryItem> indexDos = new MyHashMap<>();
+
+    public void loadIndexUno(){
+        try (BufferedReader br = new BufferedReader(new FileReader("library.txt"))){
+            while(br.readLine() != null){
+                String check = br.readLine();
+                if(check.equals("Book")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCount = Integer.parseInt(br.readLine().trim());
+                    boolean hardCover = Boolean.parseBoolean(br.readLine().trim());
+                    String name = br.readLine();
+                    int birth = Integer.parseInt(br.readLine().trim());
+
+                    Book bookAdd = new Book(title, isbn, year, checkoutCount, hardCover, name, birth);
+
+                    indexUno.insert(bookAdd);
+                }else if(check.equals("DVD")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCnt = Integer.parseInt(br.readLine().trim());
+                    String type = br.readLine();
+                    String publisher = br.readLine();
+
+                    DVD dvdAdd = new DVD(title, isbn, year, checkoutCnt, type, publisher);
+
+                    indexUno.insert(dvdAdd);
+
+                }else if(check.equals("AudioBook")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCnt = Integer.parseInt(br.readLine().trim());
+                    int lengthMinutes = Integer.parseInt(br.readLine().trim());
+                    String speaker = br.readLine();
+
+                    AudioBook audioAdd = new AudioBook(title, isbn, year, checkoutCnt, lengthMinutes, speaker);
+                    indexUno.insert(audioAdd);
+                }
+            }
+        }catch(IOException e){
+            System.out.println("An IO error occureed: " + e.getMessage());
+        }
+    }
+
+    public void loadIndexDos(){
+        int loaded = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader("library.txt"))){
+            int count = 1;
+            while(br.readLine() != null){
+                String check = br.readLine();
+                if(check.equals("Book")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCount = Integer.parseInt(br.readLine().trim());
+                    boolean hardCover = Boolean.parseBoolean(br.readLine().trim());
+                    String name = br.readLine();
+                    int birth = Integer.parseInt(br.readLine().trim());
+
+                    Book bookAdd = new Book(title, isbn, year, checkoutCount, hardCover, name, birth);
+
+                    indexDos.put(count, bookAdd);
+                }else if(check.equals("DVD")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCnt = Integer.parseInt(br.readLine().trim());
+                    String type = br.readLine();
+                    String publisher = br.readLine();
+
+                    DVD dvdAdd = new DVD(title, isbn, year, checkoutCnt, type, publisher);
+
+                    indexDos.put(count, dvdAdd);
+
+                }else if(check.equals("AudioBook")){
+                    String title = br.readLine();
+                    String isbn = br.readLine();
+                    int year = Integer.parseInt(br.readLine().trim());
+                    int checkoutCnt = Integer.parseInt(br.readLine().trim());
+                    int lengthMinutes = Integer.parseInt(br.readLine().trim());
+                    String speaker = br.readLine();
+
+                    AudioBook audioAdd = new AudioBook(title, isbn, year, checkoutCnt, lengthMinutes, speaker);
+                    indexDos.put(count, audioAdd);
+                }
+                count++;
+                loaded++;
+            }
+        }catch(IOException e){
+            System.out.println("An IO error occured: " + e.getMessage());
+        }finally{
+            System.out.println("Items Loaded: " + loaded);
+        }
+    }
+
+
     public static void main(String[] args) {
         PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
 
         Capstone_Braithwaite library = new Capstone_Braithwaite();
 
-
-        Capstone_Braithwaite.Book marysLamb = library.new Book("Mary's Little Lamb", "19E44621", 1982, 1, false, "Jimmy Buffet", 1963);
-        ProcessingQueue.offer(marysLamb);
-        ProcessingQueue.poll();
-
-        catalog.add(marysLamb);
-
-        recurse(0, "mary's");
+        library.loadIndexUno();
+        try {
+            catalog.addAll(indexUno.inorder());
+        } catch (InvalidISBNException e) {
+            System.out.println("Isbn was invalid and could not be added to the sorting catalog " + e.getMessage());
+        }
+            
+        
+        
     }
-
 }
 
 
