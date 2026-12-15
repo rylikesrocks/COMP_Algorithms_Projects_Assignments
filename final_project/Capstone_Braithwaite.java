@@ -69,6 +69,7 @@ public class Capstone_Braithwaite {
 
         abstract int getLoanPeriodDays();
         abstract String getIsbn();
+        abstract int getCheckoutCnt();
 
         @Override
         public String toString(){
@@ -97,6 +98,14 @@ public class Capstone_Braithwaite {
         @Override 
         public int getLoanPeriodDays(){
             return loanPeriod;
+        }
+
+        public String getTitle(){
+            return title;
+        }
+
+        public Author getAuthor(){
+            return author;
         }
 
         @Override
@@ -136,6 +145,10 @@ public class Capstone_Braithwaite {
         @Override
         public String getIsbn(){
             return isbn;
+        }
+        @Override
+        public int getCheckoutCnt(){
+            return checkoutCnt;
         }
     }
 
@@ -198,6 +211,10 @@ public class Capstone_Braithwaite {
         public String getIsbn(){
             return isbn;
         }
+        @Override
+        public int getCheckoutCnt(){
+            return checkoutCnt;
+        }
     }
 
     public class AudioBook extends LibraryItem implements Renewable{
@@ -257,6 +274,11 @@ public class Capstone_Braithwaite {
         public String getIsbn(){
             return isbn;
         }
+
+        @Override
+        public int getCheckoutCnt(){
+            return checkoutCnt;
+        }
     }
 
     interface Renewable{
@@ -268,14 +290,16 @@ public class Capstone_Braithwaite {
         int age;
         int cardId;
         int holdLimit;
+        boolean member;
         public int currentHold;
 
-        public Patron(String name, int age, int cardId){
+        public Patron(String name, int age, int cardId, boolean member){
             this.name = name;
             this.age = age;
             this.cardId = cardId;
             holdLimit = 3;
             currentHold = 0;
+            this.member = member;
         }
 
         public int increase(){
@@ -285,6 +309,10 @@ public class Capstone_Braithwaite {
 
         public String getName(){
             return name;
+        }
+
+        public boolean getMembershipStatus(){
+            return member;
         }
     }
 
@@ -343,23 +371,6 @@ public class Capstone_Braithwaite {
         }
     }
 
-    public class CheckoutTracker{
-        private Patron person;
-        private LibraryItem checkoutItem;
-
-        public CheckoutTracker(Patron person, LibraryItem checkoutItem){
-            this.person = person;
-            this.checkoutItem = checkoutItem;
-        }
-
-        public Patron getPerson() {
-            return person;
-        }
-
-        public LibraryItem getCheckedItem(){
-            return checkoutItem;
-        }
-    }
 
     // NODE //
 
@@ -818,19 +829,64 @@ public class Capstone_Braithwaite {
         }
     }
 
+    /*
+    When making the File I/O, I found that it would have been easier to query a Map in a scenario where you need to have some sort of indexing method.
+    A data key will point to a value established within the Hash Map, and would fit more traditionally in enhanced for loops.
+    Generally, order would not matter within a hashmap as a key would directly point to the value desired within a hash; this results in  an extremely fast O(1) lookup.
+    In this sytem, I would choose a HashMap for lookups, like searching for an author based on title, or a DVD based on ISBN
 
-    public static void overdueItems(){
-        Map<String, Integer> overdue = catalog.stream()
-        .collect(Collectors.toMap(
-            LibraryItem::getIsbn, 
-            LibraryItem::getLoanPeriodDays
+    On the other hand, BSTs would be better when the data structure points to the actual data instead of an indexing or key/value method.
+    BSTs, in my observations, would fit better when the data explicitly needs to be ordered and traversed, then inserted into another data set.
+    BSTs, depending on their insertion order, are more reliable for queries of minimum and maximum values, although the cache locality is worse.
+    In this system, I used a BST inorder traversal to find all the items within the library and add it to the catalog for sorting and searching.
+
+    
+    */
+
+
+    public static void authorGroup(){
+        Map<String, List<Book>> authorGroup = catalog.stream()
+        .filter(Book.class::isInstance)
+        .map(Book.class::cast)
+        .collect(Collectors.groupingBy(
+            book -> book.getAuthor().name
+        ));
+        System.out.println("Grouping report based on Author");
+        authorGroup.forEach((name, title) -> System.out.println("Author Name: " + name + " Book Title: " + title));
+    }
+
+    public static void checkoutGroup(){
+        Map<Integer, List<LibraryItem>> checkoutGroup = catalog.stream()
+        .collect(Collectors.groupingBy(LibraryItem::getCheckoutCnt
         ));
 
+        System.out.println("Item report based on # checked out: ");
+        checkoutGroup.forEach((title, checkoutCnt) -> System.out.println("Item Title: " + title + " Checkout Count: " + checkoutCnt));
+        
     }
+
+
+
+    public static void membershipCheck(){
+        Set<Patron> membershipCheck = knownPatrons.stream()
+        .filter(Patron::getMembershipStatus)
+        .collect(Collectors.toSet());
+
+        System.out.println("Known Premium Subscribers to the Capstone Newsletter: ");
+        membershipCheck.forEach(patron -> System.out.println("Member Name: " + patron.getName()));
+    }
+
+    //For the collections and stream reporting, I would choose Maps in a scenario that needs a Key and a Value with O(1) lookup time.
+    //Sets are better for single values that have a large amount of additions and deletions, especially for a membership reporting system like I established here.
+    //Maps are better for lookup, Sets are better for changes.
+
+
 
     static BST<LibraryItem> indexUno = new BST<>();
 
     static MyHashMap<Integer, LibraryItem> indexDos = new MyHashMap<>();
+
+    static ArrayList<Patron> knownPatrons = new ArrayList<>();
 
     public void loadIndexUno(){
         try (BufferedReader br = new BufferedReader(new FileReader("library.txt"))){
@@ -928,15 +984,36 @@ public class Capstone_Braithwaite {
         }
     }
 
+    public void loadPatrons(){
+        int loaded = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader("patrons.txt"))){
+            while(br.readLine() != null){
+                String name = br.readLine();
+                int age = Integer.parseInt(br.readLine().trim());
+                int cardId = Integer.parseInt(br.readLine().trim());
+                boolean ismember = Boolean.parseBoolean(br.readLine().trim());
+
+                Patron patron = new Patron(name, age, cardId, ismember);
+                knownPatrons.add(patron);
+                loaded++;
+            }
+        }catch(IOException e){
+
+        }finally{
+            System.out.println("Patrons loaded into index: " + loaded);
+        }
+    }
+
 
     public static void main(String[] args) {
         PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
 
         Capstone_Braithwaite library = new Capstone_Braithwaite();
 
-        library.loadIndexUno();
         try {
+            library.loadIndexUno();
             catalog.addAll(indexUno.inorder());
+            library.loadIndexDos();
         } catch (InvalidISBNException e) {
             System.out.println("Isbn was invalid and could not be added to the sorting catalog " + e.getMessage());
         }

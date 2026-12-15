@@ -1,0 +1,54 @@
+Begin
+Johnny Silverhand
+43
+6770213
+true
+Begin
+Tess Holland
+22
+7653314
+true
+Begin
+Arthur Morgan
+35
+7766129
+false
+Begin
+Jimmy Buffett
+88
+0021345
+true
+Begin
+Sandy Green
+64
+9981370
+false
+Begin
+Oliver Tree
+36
+9184432
+false
+Begin
+Carl Karleson
+19
+5433298
+true
+Begin
+Linda Smith
+77
+8890123
+false
+Begin
+Justin Jacobs
+50
+0001136
+false
+Begin
+Levy Noel
+25
+4450771
+Begin
+Timothy Turner
+96
+8867521
+true
