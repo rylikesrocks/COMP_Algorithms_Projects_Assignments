@@ -7,42 +7,46 @@ import java.util.stream.Collectors;
 
 
 public class Capstone_Braithwaite {
+
+    //Custom exception declarations
     
-    class HistoryFullException extends RuntimeException{
+    static class HistoryFullException extends RuntimeException{
         public HistoryFullException(String mes){
             super(mes);
         }
     }
 
-    class HistoryEmptyException extends RuntimeException{
+    static class HistoryEmptyException extends RuntimeException{
         public HistoryEmptyException(String mes){
             super(mes);
         }
     }
 
-    class LibraryException extends RuntimeException{
+    static class LibraryException extends RuntimeException{
         public LibraryException(String mes){
             super(mes);
         }
     }
 
-    class ItemNotAvailableException extends LibraryException{
+    static class ItemNotAvailableException extends LibraryException{
         public ItemNotAvailableException(String mes){
             super(mes);
         }
     }
 
-    class InvalidISBNException extends LibraryException{
+    static class InvalidISBNException extends LibraryException{
         public InvalidISBNException(String mes){
             super(mes);
         }
     }
 
-    class HoldLimitExceededException extends LibraryException{
+    static class HoldLimitExceededException extends LibraryException{
         public HoldLimitExceededException(String mes){
             super(mes);
         }
     }
+
+    //The "Blueprint" for all the subclasses that inherit library item. Pinnacle of polymorphism and inheritence.
 
     abstract class LibraryItem implements Comparable<LibraryItem>{
         String title;
@@ -70,12 +74,15 @@ public class Capstone_Braithwaite {
         abstract int getLoanPeriodDays();
         abstract String getIsbn();
         abstract int getCheckoutCnt();
+        abstract void increaseCnt();
 
         @Override
         public String toString(){
             return "Loan Period Days: " + getLoanPeriodDays();
         }
     }
+
+    //The longest subclass of Library item. Sets the ground work for what a Book does, if its renewable, what parameters should a book define, and if it has an author (it has to).
 
     public class Book extends LibraryItem implements Renewable{
         boolean hardCover;
@@ -150,7 +157,13 @@ public class Capstone_Braithwaite {
         public int getCheckoutCnt(){
             return checkoutCnt;
         }
+        @Override
+        public void increaseCnt(){
+            checkoutCnt++;
+        }
     }
+    
+    //Simple author class defining birthyear and name, no methods.
 
     public class Author{
         String name;
@@ -161,6 +174,8 @@ public class Capstone_Braithwaite {
             this.birthYear = birthYear;
         }
     }
+
+    //DVD class that defines what makes up a DVD, and what a DVD should be able to do.
 
     public class DVD extends LibraryItem{
         String type;
@@ -215,7 +230,13 @@ public class Capstone_Braithwaite {
         public int getCheckoutCnt(){
             return checkoutCnt;
         }
+        @Override
+        public void increaseCnt(){
+            checkoutCnt++;
+        }
     }
+
+    //Audiobook that extends library items and implements renewable, defines what an audiobook is and what it should include.
 
     public class AudioBook extends LibraryItem implements Renewable{
         int lengthMinutes;
@@ -279,11 +300,17 @@ public class Capstone_Braithwaite {
         public int getCheckoutCnt(){
             return checkoutCnt;
         }
+        @Override
+        public void increaseCnt(){
+            checkoutCnt++;
+        }
     }
 
     interface Renewable{
         public boolean renew();
     }
+
+    //Patron class defining what a person is and what should belong to it
 
     public class Patron{
         String name;
@@ -318,7 +345,7 @@ public class Capstone_Braithwaite {
 
     // Bounded Checkout Stack
 
-    public class BoundedHistoryStack<T>{
+    public static class BoundedHistoryStack<T>{
         private T[] history;
         private int top;
         private final int cap;
@@ -332,12 +359,13 @@ public class Capstone_Braithwaite {
 
         public void push(T value){
             try{
+                if(top >= cap -1){
+                    throw new HistoryFullException("Stack is full!");
+                }
                 boolean isFound = false;
-                for(int i = 0; i < catalog.size(); i++){
-                    if(catalog.get(i).title.equals(value)){
+                    if(catalog.contains(value)){
                         isFound = true;
                     }
-                }
                 if(isFound == false){
                     throw new ItemNotAvailableException("Item was not discovered");
                 }
@@ -351,6 +379,9 @@ public class Capstone_Braithwaite {
 
         public T pop(){
             try {
+                if(top == -1){
+                    throw new HistoryEmptyException("Stack is empty");
+                }
                 T temp = history[top];
                 history[top] = null;
                 top--;
@@ -363,6 +394,9 @@ public class Capstone_Braithwaite {
 
         public T peek(){
             try {
+                if(top == -1){
+                    throw new HistoryEmptyException("Stack is empty");
+                }
                 return history[top];
             } catch (HistoryEmptyException e) {
                 System.out.println("Exception: Attempt to look at a NULL stack! Capacity: " + cap + " " + e.getMessage());
@@ -391,7 +425,7 @@ public class Capstone_Braithwaite {
 
     // Beginning of HoldQueue
 
-    public class HoldQueue implements Iterable<Patron>{
+    public static class HoldQueue implements Iterable<Patron>{
         private Node<Patron> head;
         private Node<Patron> tail;
         private int size;
@@ -401,22 +435,25 @@ public class Capstone_Braithwaite {
             this.head = null;
             this.tail = null;
 
-            head.next = tail;
+            size = 0;
             
         }
 
         public void enqueue(Patron person){
             try{
-                Node<Patron> newPerson = new Node<>(person);
-                if(isEmpty()){
-                    tail = newPerson;
-                }
-                newPerson.next = head;
-                head = newPerson;
-                size++;
-                if(person.increase() < 0){
+                if(person.currentHold >= person.holdLimit){
                     throw new HoldLimitExceededException("Hold Limit Exceeeded for Patron " + person.getName());
                 }
+                person.increase();
+                Node<Patron> newPerson = new Node<>(person);
+                if(isEmpty()){
+                    head = tail = newPerson;
+                }else{
+                    tail.next = newPerson;
+                    tail = newPerson;
+                }
+                size++;
+
             }catch(HoldLimitExceededException e){
                 System.out.println("Further hold limit exceeded with: " + e.getMessage());
             }
@@ -462,7 +499,7 @@ public class Capstone_Braithwaite {
 
             @Override 
             public boolean hasNext() {
-                return index != tail;
+                return index != null;
             }
 
             @Override
@@ -470,8 +507,9 @@ public class Capstone_Braithwaite {
                 if (!hasNext()){
                     throw new NoSuchElementException("next() has no next element in the List");
                 }
+                Patron temp = index.key;
                 index = index.next;
-                return index.key;
+                return temp;
             }
         }
     }
@@ -487,7 +525,7 @@ public class Capstone_Braithwaite {
     public void bubbleSort(List<LibraryItem> catalog){
         for(int i = 1; i < catalog.size(); i++){
             for(int j = 0; j < catalog.size() - i; j++){
-                if(catalog.get(j).title.compareToIgnoreCase(catalog.get(j).title) > 0){
+                if(catalog.get(j).title.compareToIgnoreCase(catalog.get(j + 1).title) > 0){
                     LibraryItem temporary = catalog.get(j);
                     catalog.set(j, catalog.get(j + 1));
                     catalog.set(j + 1, temporary);
@@ -843,6 +881,7 @@ public class Capstone_Braithwaite {
     
     */
 
+    //Author group takes authors found that have multiple books published, then prints their name along with what they published (title)
 
     public static void authorGroup(){
         Map<String, List<Book>> authorGroup = catalog.stream()
@@ -852,8 +891,10 @@ public class Capstone_Braithwaite {
             book -> book.getAuthor().name
         ));
         System.out.println("Grouping report based on Author");
-        authorGroup.forEach((name, title) -> System.out.println("Author Name: " + name + " Book Title: " + title));
+        authorGroup.forEach((name, list) -> {System.out.println("Author Name: " + name); list.forEach(number -> System.out.println("Books by author: " + number.title)); });
     }
+
+    //Checkout group is a little more neat as it groups items that have the lowest checkout count first, prints a list of them, then moves on to the higher checkout counts.
 
     public static void checkoutGroup(){
         Map<Integer, List<LibraryItem>> checkoutGroup = catalog.stream()
@@ -861,11 +902,11 @@ public class Capstone_Braithwaite {
         ));
 
         System.out.println("Item report based on # checked out: ");
-        checkoutGroup.forEach((title, checkoutCnt) -> System.out.println("Item Title: " + title + " Checkout Count: " + checkoutCnt));
+        checkoutGroup.forEach((check, books) -> {System.out.println("Checked Items: " + check); books.forEach(book -> System.out.println("Title: " + book.title));});
         
     }
 
-
+    //Membership check checks if a patron has a membership, then prints the ones that do.
 
     public static void membershipCheck(){
         Set<Patron> membershipCheck = knownPatrons.stream()
@@ -888,13 +929,19 @@ public class Capstone_Braithwaite {
 
     static ArrayList<Patron> knownPatrons = new ArrayList<>();
 
+    //Takes a library.txt file and loads it into the BST built above.
+
     public void loadIndexUno(){
+        int loaded = 0;
         try (BufferedReader br = new BufferedReader(new FileReader("library.txt"))){
             while(br.readLine() != null){
                 String check = br.readLine();
-                if(check.equals("Book")){
+                if(check.equals("Book")){ //Specifically checks for what type of item it is because each takes different paramters in declaration
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){ //Checks to see if the ISBN is valud, if not, then the program 
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCount = Integer.parseInt(br.readLine().trim());
                     boolean hardCover = Boolean.parseBoolean(br.readLine().trim());
@@ -907,6 +954,9 @@ public class Capstone_Braithwaite {
                 }else if(check.equals("DVD")){
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCnt = Integer.parseInt(br.readLine().trim());
                     String type = br.readLine();
@@ -919,6 +969,9 @@ public class Capstone_Braithwaite {
                 }else if(check.equals("AudioBook")){
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCnt = Integer.parseInt(br.readLine().trim());
                     int lengthMinutes = Integer.parseInt(br.readLine().trim());
@@ -927,11 +980,18 @@ public class Capstone_Braithwaite {
                     AudioBook audioAdd = new AudioBook(title, isbn, year, checkoutCnt, lengthMinutes, speaker);
                     indexUno.insert(audioAdd);
                 }
+                loaded++;
             }
         }catch(IOException e){
             System.out.println("An IO error occureed: " + e.getMessage());
+        }catch(InvalidISBNException e){
+            System.out.println("Invalid BSN, skipped loading to handle the crash");
+        }finally{
+            System.out.println("Items loaded: " + loaded);
         }
     }
+
+    //The main difference with loadIndexDos is the key value, which I decided should just be a numerical increase only benefitted by performance.
 
     public void loadIndexDos(){
         int loaded = 0;
@@ -942,6 +1002,10 @@ public class Capstone_Braithwaite {
                 if(check.equals("Book")){
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
+                    //Parsing int so the program doesnt crash
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCount = Integer.parseInt(br.readLine().trim());
                     boolean hardCover = Boolean.parseBoolean(br.readLine().trim());
@@ -954,6 +1018,9 @@ public class Capstone_Braithwaite {
                 }else if(check.equals("DVD")){
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCnt = Integer.parseInt(br.readLine().trim());
                     String type = br.readLine();
@@ -966,6 +1033,9 @@ public class Capstone_Braithwaite {
                 }else if(check.equals("AudioBook")){
                     String title = br.readLine();
                     String isbn = br.readLine();
+                    if(isbn == null || !isbn.matches("\\d{13}")){
+                        throw new InvalidISBNException("Invalid ISBN entry or length!");
+                    }
                     int year = Integer.parseInt(br.readLine().trim());
                     int checkoutCnt = Integer.parseInt(br.readLine().trim());
                     int lengthMinutes = Integer.parseInt(br.readLine().trim());
@@ -979,10 +1049,14 @@ public class Capstone_Braithwaite {
             }
         }catch(IOException e){
             System.out.println("An IO error occured: " + e.getMessage());
+        }catch(InvalidISBNException e){
+            System.out.println("Invalid BSN detected within text file, stopping operation" + e.getMessage());
         }finally{
             System.out.println("Items Loaded: " + loaded);
         }
     }
+
+    //Load patrons method that takes a file of patrons similar to the catalog index and loads it into an arraylist instead.
 
     public void loadPatrons(){
         int loaded = 0;
@@ -998,31 +1072,198 @@ public class Capstone_Braithwaite {
                 loaded++;
             }
         }catch(IOException e){
-
+            System.out.println("Exception detected, quitting program!");
         }finally{
             System.out.println("Patrons loaded into index: " + loaded);
         }
     }
 
-
+    //Main Demo and Reflection below:
+    /*
+    
+    */
     public static void main(String[] args) {
-        PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
+        //Initialization of the capstone library and scanner for reading user input.
 
         Capstone_Braithwaite library = new Capstone_Braithwaite();
+        Scanner scanner = new Scanner(System.in);
+
+        //Username and Password doesn't matter, although an easter egg would be cool here.
+
+        System.out.println("====== Hello, And Welcome to the Capstone Library Management System Demo! ======");
+        System.out.println("====== Please enter your employee username and password!");
+        System.out.println("====== Username:");
+        String username = scanner.nextLine();
+        System.out.println("====== Password:");
+        String password = scanner.nextLine();
+        System.out.println("====== Success, Welcome " + username + "!!");
+        System.out.println("====== Please wait while the demo loads. . .");
+
+        //I included a lot of "pauses" throughout main to help the immersion a bit, although they don't do anything.
+
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 5 seconds!");
+        }
+
+        //All three indexes from both of the files are built here using loadIndex and loadPatrons.
 
         try {
             library.loadIndexUno();
             catalog.addAll(indexUno.inorder());
-            library.loadIndexDos();
         } catch (InvalidISBNException e) {
             System.out.println("Isbn was invalid and could not be added to the sorting catalog " + e.getMessage());
         }
+        library.loadIndexDos();
+        library.loadPatrons();
+
+        //Sorting and search demo utilizing the sort and search methods created previously
+
+        System.out.println("====== Items loaded, preparing sorting and search demo. . .");
             
+        try {
+            Thread.sleep(4000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Sorting Search demo finished loading after 4 seconds!");
+        }
+
+        System.out.println("====== Now sorting catalog. . .");
+        library.bubbleSort(catalog);
+
+        System.out.println("====== Please enter the title(s) you would like to search for (Case sensitive)");
+        String search = scanner.nextLine();
+        int siftThrough = library.binarySearch(catalog, search);
+
+        //The program will sift through the sorted arraylist catalog to see if anything matches, this IS case sensitive
+
+        if(siftThrough == -1){
+            System.out.println("====== Unfortunatley the item you are looking for isn't in the catalog");
+        }else{
+            System.out.println("====== Success! Here are the details for your item: " + 
+            "\nTitle: " + catalog.get(siftThrough).title +
+            "\nISBN: " + catalog.get(siftThrough).isbn +
+            "\nYear: " + catalog.get(siftThrough).year + "\n");
+        }
+
+        //Just to demostrate that the collection sort works, I included sorting by ISBN, and now the catalog is sorted.
         
-        
+        System.out.println("====== Now sorting by ISBN. . .");
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 2 seconds!");
+        }
+        library.collectionSort(catalog);
+        System.out.println("====== Running Queue demo and Building Queues. . .");
+        try {
+            Thread.sleep(7000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 7 seconds!");
+        }
+        PriorityQueue<LibraryItem> ProcessingQueue = new PriorityQueue<>(Comparator.comparingInt(LibraryItem::getLoanPeriodDays));
+        BoundedHistoryStack<LibraryItem> CheckoutStack = new BoundedHistoryStack<>(5);
+        HoldQueue HoldQueue = new HoldQueue();
+
+        System.out.println("====== Now adding appropriate items to appropriate queues: ");
+
+        //Building Checkout queue, which will relate to processing queue
+
+        LibraryItem itemOne = catalog.get(0);
+        LibraryItem itemTwo = catalog.get(1);
+        LibraryItem itemThree = catalog.get(4);
+
+        CheckoutStack.push(itemOne);
+        itemOne.increaseCnt();
+        CheckoutStack.push(itemTwo);
+        itemTwo.increaseCnt();
+        CheckoutStack.push(itemTwo);
+        itemTwo.increaseCnt();
+        CheckoutStack.push(itemThree);
+        itemThree.increaseCnt();
+        CheckoutStack.push(itemThree);
+        itemThree.increaseCnt();
+
+        //Relates to processing queue in that these are the items now looking at a return date (indicated by the current loanDays value)
+
+        System.out.println("====== Building processing queue demo. . .");
+
+        ProcessingQueue.add(itemThree);
+        ProcessingQueue.add(itemTwo);
+        ProcessingQueue.add(itemTwo);
+        ProcessingQueue.add(itemOne);
+
+        System.out.println("====== Items to follow up on: ");
+        while(!ProcessingQueue.isEmpty()){
+            System.out.println(ProcessingQueue.poll().title);
+        }
+
+        //Hold queue established for a single item, I would definitely revist this if I had more time.
+
+        System.out.println("====== Here is the current hold queue for The Glass Orchard: ");
+
+        HoldQueue.enqueue(knownPatrons.get(0));
+        HoldQueue.enqueue(knownPatrons.get(2));
+        HoldQueue.enqueue(knownPatrons.get(10));
+
+        for (Patron elem : HoldQueue) {
+            System.out.println(elem.getName());
+        }
+        HoldQueue.dequeue();
+
+        //Quick dequeue to demonstrate how the ordering works within the hold queue
+
+        System.out.println("====== Current hold queue after a dequeue: ");
+
+        for (Patron elem : HoldQueue) {
+            System.out.println(elem.getName());
+        }
+
+        //Finalizing reports, nothing too crazy, just implementing what I already established.
+
+        System.out.println("====== Generating finalizing reports. . .");
+        authorGroup();
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 2 seconds!");
+        }
+        checkoutGroup();
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 2 seconds!");
+        }
+        membershipCheck();
+
+        System.out.println("====== Finally, the error handling for the checkout stack!");
+
+        CheckoutStack.push(itemOne);
+        itemOne.increaseCnt();
+
+        System.out.println("====== Thank you for using the Capstone Library Management System ====== \nEnd of Demo\n");
+    
+        try {
+            Thread.sleep(10000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Demo finished loading after 10 seconds!");
+        }
+
+        System.out.println("P.S. Thank you Dr. Spitzer for a wonderful semester in all 3 classes I took with you. \n I have learned so much from you in all the classes I have you in. \n I will carry all the skills I have learned from you throughout my Cybersecurity and CS career. \n Happy Holidays and Merry Christmas! \n Best, Rylan (will remove this when I put it on my portfolio, so dont worry!)");
     }
 }
 
 
 //Credit:
-// https://www.geeksforgeeks.org/dsa/binary-search/
+// https://www.geeksforgeeks.org/dsa/binary-search/ https://www.geeksforgeeks.org/java/deque-interface-java-example/ https://www.geeksforgeeks.org/java/queue-interface-java/ https://www.geeksforgeeks.org/java/stream-in-java/ 
+
+//Used the textbook and reworked a lot of old projects for the implementation in this one.
+
+//Claude for help with logic errors, debugging, and (some) logic error explanations.

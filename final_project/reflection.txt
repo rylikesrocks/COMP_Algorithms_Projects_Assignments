@@ -1,0 +1,34 @@
+
+COMP 2247 Reflection:
+
+This capstone project took weeks to fully put together. 
+At first, I thought it would be straightforward but quickly realized how difficult it would be to actually piece everything together. 
+All of this project is my own implementation, which means all the code I wrote from myself. 
+I took inspiration from some of my older projects, which is how I evolved into what it is now. 
+I believe I should continue to work on this well after the semester ends here at RCTC. 
+I think it would be great future practice to continue implementing and adding to this system to make it decently fleshed out. 
+It would also help to further my understanding of data structures and how different parts of systems operate and connect as a whole. 
+
+The inheritance and polymorphism adaptation grew out of my very first projects I made during this semester. 
+These were by far the easiest to implement as I didn’t really need to take anything from my old projects, just needed to look at them for syntax references. 
+Next, the bounded stack grew out of the stack exercises from weeks 12 and 11. 
+Week 12 focused more on queues, but week 11 really helped the evolution of my Checkout Stack for this project. 
+The hold queue grew out of my Project 10 implementation, and I used a decent amount from that project to create part C of the capstone assignment. 
+The priority queue also grew out of Week 12, as I had to build and implement my own priority queue using my own heap. 
+Although I didn’t create my own heap, I still understood not only how to, but also the importance of a Max and Min heap implementation. 
+
+
+Part F grew out of Week 13 with my own BST implementation and exercise, which allowed me to visualize how to incorporate it into this final project. 
+I really struggled with understanding BSTs and AVL trees, more-so the AVL tree as its rotations seemed extremely tricky to grasp, but I eventually got it through watching YouTube videos and studying further. 
+Almost the entire implementation is reused from Project 11, which was nice not having to rewrite the whole logic. 
+The sorting and searching demos were maybe the second easiest implementation, as I had already built these for Week 7, but only had to tweak them a little bit to fit into the Capstone implementation. 
+Collections were probably both the shortest and one of the hardest implementations I had to work with. 
+I really don’t like the syntax of streams and collections, so I had to rely quite a bit on past implementations, Claude debugging, the textbook, and Geeks explaining how the syntax works for me. 
+Exception handling and File I/O grew out of Week 5 and set the stage for how I was going to be able to get all of the information into both the BST and Hash Table. 
+Finally, Recursion grew out of the Week 6 exercise and had very reused parts as well. 
+
+
+Finally, if I had one more week to revisit a design decision, it would be the HoldQueue. 
+I wasn’t entirely able to completely link all the queues to their proper data points, so some if it is improvised (like saying that each item has its own HoldQueue). 
+If I had more time, I would spend it redesigning the HoldQueue to include specifically what person has a hold request, and what item they requested. 
+Right now, it just keeps track of the person and how many requests they have, which would be confusing for a real library system. 

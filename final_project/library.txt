@@ -1,10 +1,68 @@
 Beginning
 Book
-Mary Had A Little Lamb
-5CE37BC22
-1927
-2
+The Glass Orchard
+9780000000019
+2018
+0
+true
+Mira Solen
+1978
+Next
+Book
+Tides of Copper
+9780000000026
+2021
+0
 false
-John Doe
-1876
-
+Ren Vale
+1985
+Next
+DVD
+Lanterns at Hollow Creek
+9780000000033
+2020
+0
+Documentary
+Northstar Media
+Next
+DVD
+The Quiet Planet
+9780000000040
+2016
+0
+Drama
+Silverline Studios
+Next
+AudioBook
+Signal at Dawn
+9780000000057
+2022
+0
+642
+Elias Wren
+Next
+AudioBook
+The Last Cartographer
+9780000000064
+2019
+0
+511
+Nia Hart
+Next
+Book
+Berserk
+9780000000073
+2005
+0
+false
+Ren Vale
+1985
+Next
+Book
+Vinland Saga
+9781612624204
+2023
+0
+false
+Makoto Yukimura
+1988
